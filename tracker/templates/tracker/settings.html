@@ -1,0 +1,488 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Settings | My Daily Tracker</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tracker/css/style.css' %}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+            margin-top: 22px;
+        }
+
+        .settings-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 24px;
+            border: 1px solid #e8eef7;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            transition: 0.3s;
+        }
+
+        .settings-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(37,99,235,0.09);
+        }
+
+        .settings-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .settings-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #edf1f7;
+            margin-bottom: 18px;
+        }
+
+        .settings-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #eff6ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .settings-title h2 {
+            font-size: 17px;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .settings-title p {
+            font-size: 12px;
+            color: #94a3b8;
+            margin: 3px 0 0;
+        }
+
+        .profile-details {
+            display: grid;
+            gap: 15px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 14px;
+            background: #f8fafc;
+            border-radius: 9px;
+        }
+
+        .detail-label {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .detail-value {
+            color: #1e293b;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .routine-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .routine-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 15px;
+            border: 1px solid #edf2f7;
+            border-radius: 10px;
+            transition: 0.2s;
+        }
+
+        .routine-item:hover {
+            background: #f8fbff;
+            border-color: #bfdbfe;
+        }
+
+        .routine-name {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .routine-time {
+            color: #2563eb;
+            background: #eff6ff;
+            padding: 6px 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .preference-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .preference-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .check-icon {
+            width: 23px;
+            height: 23px;
+            background: #dcfce7;
+            color: #16a34a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            padding: 15px;
+            border-radius: 10px;
+            color: #1e40af;
+            font-size: 12px;
+            line-height: 1.8;
+            margin-top: 18px;
+        }
+
+        .version-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .version-badge {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        @media(max-width: 900px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .settings-card.full-width {
+                grid-column: auto;
+            }
+        }
+
+        @media(max-width: 500px) {
+            .settings-card {
+                padding: 17px;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .detail-value {
+                text-align: left;
+            }
+
+            .routine-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .version-info {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">📅</div>
+            <h2>My Tracker</h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <a href="{% url 'dashboard' %}" class="menu-item">🏠 Dashboard</a>
+        <a href="{% url 'my_schedule' %}" class="menu-item">📋 My Schedule</a>
+        <a href="{% url 'calendar' %}" class="menu-item">🗓️ Calendar</a>
+        <a href="{% url 'progress_tracker' %}" class="menu-item">📊 Progress Tracker</a>
+        <a href="{% url 'daily_history' %}" class="menu-item">📚 Daily History</a>
+        <a href="{% url 'pending_tasks' %}" class="menu-item">⏳ Pending Tasks</a>
+
+        <p class="menu-heading settings-heading">PREFERENCES</p>
+
+        <a href="{% url 'settings' %}" class="menu-item active">⚙️ Settings</a>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="profile-icon">M</div>
+                <div>
+                    <strong>My Profile</strong>
+                    <small>Daily Tracker User</small>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h2>Settings</h2>
+                <p>Manage your application preferences.</p>
+            </div>
+
+            <div class="date-box">
+                📅 {% now "d M Y" %}
+            </div>
+        </div>
+
+
+        <section class="welcome-banner">
+            <div>
+                <h1>⚙️ Application Settings</h1>
+                <p>
+                    Manage your profile, daily timetable and application preferences.
+                </p>
+            </div>
+
+            <div class="banner-icon">🔧</div>
+        </section>
+
+
+        <div class="settings-grid">
+
+            <!-- PROFILE INFORMATION -->
+
+            <section class="settings-card">
+
+                <div class="settings-title">
+                    <div class="settings-icon">👤</div>
+                    <div>
+                        <h2>Profile Information</h2>
+                        <p>Your tracker profile details</p>
+                    </div>
+                </div>
+
+                <div class="profile-details">
+
+                    <div class="detail-row">
+                        <span class="detail-label">Profile Name</span>
+                        <span class="detail-value">Daily Tracker User</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Application</span>
+                        <span class="detail-value">My Daily Tracker</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Account Type</span>
+                        <span class="detail-value">Personal</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Platform</span>
+                        <span class="detail-value">Web Application</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- APPLICATION PREFERENCES -->
+
+            <section class="settings-card">
+
+                <div class="settings-title">
+                    <div class="settings-icon">📌</div>
+                    <div>
+                        <h2>Application Preferences</h2>
+                        <p>Current tracker features</p>
+                    </div>
+                </div>
+
+                <div class="preference-list">
+
+                    <div class="preference-item">
+                        <span class="check-icon">✓</span>
+                        Daily task completion tracking
+                    </div>
+
+                    <div class="preference-item">
+                        <span class="check-icon">✓</span>
+                        Automatic daily task creation
+                    </div>
+
+                    <div class="preference-item">
+                        <span class="check-icon">✓</span>
+                        Previous days history preservation
+                    </div>
+
+                    <div class="preference-item">
+                        <span class="check-icon">✓</span>
+                        Daily progress calculation
+                    </div>
+
+                    <div class="preference-item">
+                        <span class="check-icon">✓</span>
+                        Weekly activity tracking
+                    </div>
+
+                    <div class="preference-item">
+                        <span class="check-icon">✓</span>
+                        Step count tracking
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- DAILY TIMETABLE -->
+
+            <section class="settings-card full-width">
+
+                <div class="settings-title">
+                    <div class="settings-icon">⏰</div>
+                    <div>
+                        <h2>Daily Timetable</h2>
+                        <p>Your fixed daily routine</p>
+                    </div>
+                </div>
+
+                <div class="routine-list">
+
+                    <div class="routine-item">
+                        <div class="routine-name">
+                            <span>🌅</span>
+                            Wake Up
+                        </div>
+                        <span class="routine-time">05:30 AM - 06:00 AM</span>
+                    </div>
+
+                    <div class="routine-item">
+                        <div class="routine-name">
+                            <span>🚿</span>
+                            Fresh Up
+                        </div>
+                        <span class="routine-time">06:00 AM - 06:30 AM</span>
+                    </div>
+
+                    <div class="routine-item">
+                        <div class="routine-name">
+                            <span>💪</span>
+                            Exercise
+                        </div>
+                        <span class="routine-time">06:30 AM - 07:00 AM</span>
+                    </div>
+
+                    <div class="routine-item">
+                        <div class="routine-name">
+                            <span>📖</span>
+                            Study Time
+                        </div>
+                        <span class="routine-time">07:00 AM - 08:00 AM</span>
+                    </div>
+
+                </div>
+
+                <div class="info-box">
+                    💡 <strong>Note:</strong> Your daily timetable remains the same
+                    every day. Only task completion status resets for a new day.
+                    Previous days' history is preserved.
+                </div>
+
+            </section>
+
+
+            <!-- APPLICATION INFORMATION -->
+
+            <section class="settings-card full-width">
+
+                <div class="settings-title">
+                    <div class="settings-icon">ℹ️</div>
+                    <div>
+                        <h2>Application Information</h2>
+                        <p>About My Daily Tracker</p>
+                    </div>
+                </div>
+
+                <div class="version-info">
+                    <div>
+                        <strong>My Daily Tracker</strong>
+                        <p style="margin:5px 0 0;">
+                            Plan Your Day | Track Your Success
+                        </p>
+                    </div>
+
+                    <span class="version-badge">Active</span>
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <footer>
+            © 2026 My Daily Tracker.
+            Plan Your Day | Track Your Success.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

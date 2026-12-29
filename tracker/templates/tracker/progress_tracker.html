@@ -1,0 +1,495 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Progress Tracker | My Daily Tracker</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'tracker/css/style.css' %}">
+
+    <style>
+        .welcome-section {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+        }
+
+        .welcome-section h1 {
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .welcome-section p {
+            color: #eaf1ff;
+            margin: 0;
+        }
+
+        .progress-card {
+            margin-top: 22px;
+        }
+
+        .progress-card .progress-track {
+            height: 13px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #e8eef8;
+        }
+
+        .progress-card .progress-fill {
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-number {
+            color: #2563eb;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .history-card {
+            margin-top: 22px;
+        }
+
+        .history-card table tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        .history-card table tbody tr:hover {
+            background: #eff6ff;
+        }
+
+        .day-progress {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 120px;
+        }
+
+        .day-progress-track {
+            width: 65px;
+            height: 7px;
+            background: #e5eaf3;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .day-progress-fill {
+            height: 100%;
+            background: #2563eb;
+            border-radius: 20px;
+        }
+
+        .motivation-box {
+            margin-top: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .welcome-section {
+                padding: 20px;
+            }
+
+            .welcome-section h1 {
+                font-size: 22px;
+            }
+
+            .progress-labels {
+                font-size: 12px;
+            }
+
+            .day-progress {
+                min-width: 100px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span class="logo-icon">📅</span>
+            <h2>My Tracker</h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav>
+
+            <a href="{% url 'dashboard' %}" class="menu-item">
+                🏠 <span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'my_schedule' %}" class="menu-item">
+                📋 <span>My Schedule</span>
+            </a>
+
+            <a href="{% url 'calendar' %}" class="menu-item">
+                🗓️ <span>Calendar</span>
+            </a>
+
+            <a href="{% url 'progress_tracker' %}" class="menu-item active">
+                📊 <span>Progress Tracker</span>
+            </a>
+
+            <a href="{% url 'daily_history' %}" class="menu-item">
+                📚 <span>Daily History</span>
+            </a>
+
+            <a href="{% url 'pending_tasks' %}" class="menu-item">
+                ⏳ <span>Pending Tasks</span>
+            </a>
+
+        </nav>
+
+        <p class="menu-heading settings-heading">PREFERENCES</p>
+
+        <nav>
+
+            <a href="{% url 'settings' %}" class="menu-item">
+                ⚙️ <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="profile">
+
+                <div class="profile-icon">M</div>
+
+                <div>
+                    <h4>My Profile</h4>
+                    <small>Daily Tracker User</small>
+                </div>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h2>Progress Tracker</h2>
+                <p>Monitor your daily achievements and growth.</p>
+            </div>
+
+            <div class="date-box">
+                📅 {{ today|date:"d F Y" }}
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME BANNER -->
+
+        <section class="welcome-section">
+
+            <h1>📊 Your Progress Overview</h1>
+
+            <p>
+                Every small step matters! Track your performance
+                and improve your daily consistency.
+            </p>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Total Tasks</span>
+                    <div class="stat-icon blue">📋</div>
+                </div>
+
+                <h2>{{ total_tasks }}</h2>
+
+                <p>All scheduled tasks</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Completed Tasks</span>
+                    <div class="stat-icon green">✓</div>
+                </div>
+
+                <h2>{{ completed_tasks }}</h2>
+
+                <p>Successfully completed</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Pending Tasks</span>
+                    <div class="stat-icon orange">⌛</div>
+                </div>
+
+                <h2>{{ pending_tasks }}</h2>
+
+                <p>Tasks remaining</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Overall Progress</span>
+                    <div class="stat-icon purple">📈</div>
+                </div>
+
+                <h2>{{ overall_progress }}%</h2>
+
+                <p>Total completion rate</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- OVERALL PROGRESS -->
+
+        <section class="content-card progress-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h3>🎯 Overall Progress</h3>
+                    <p>Your total task completion performance.</p>
+                </div>
+
+                <span class="progress-number">
+                    {{ overall_progress }}%
+                </span>
+
+            </div>
+
+            <div class="progress-track">
+
+                <div class="progress-fill"
+                     style="width: {{ overall_progress }}%;">
+                </div>
+
+            </div>
+
+            <div class="progress-labels">
+
+                <span>✅ {{ completed_tasks }} Completed</span>
+                <span>⏳ {{ pending_tasks }} Pending</span>
+                <span>📋 {{ total_tasks }} Total</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- MONTHLY PROGRESS -->
+
+        <section class="content-card progress-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h3>📅 This Month Progress</h3>
+                    <p>Monthly task completion summary.</p>
+                </div>
+
+                <span class="progress-number">
+                    {{ monthly_progress }}%
+                </span>
+
+            </div>
+
+            <div class="progress-track">
+
+                <div class="progress-fill"
+                     style="width: {{ monthly_progress }}%;">
+                </div>
+
+            </div>
+
+            <div class="progress-labels">
+
+                <span>✅ {{ monthly_completed }} Completed</span>
+                <span>⏳ {{ monthly_pending }} Pending</span>
+                <span>📋 {{ monthly_total }} Total</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- LAST 7 DAYS -->
+
+        <section class="content-card history-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h3>📊 Last 7 Days Progress</h3>
+                    <p>Your daily task completion history.</p>
+                </div>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Date</th>
+                            <th>Total Tasks</th>
+                            <th>Completed</th>
+                            <th>Pending</th>
+                            <th>Progress</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for day in progress_days %}
+
+                        <tr>
+
+                            <td>
+                                {{ day.date|date:"d M Y" }}
+                                <br>
+                                <small>({{ day.day_name }})</small>
+                            </td>
+
+                            <td>{{ day.total }}</td>
+
+                            <td>
+                                <span class="status completed">
+                                    {{ day.completed }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status pending">
+                                    {{ day.pending }}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <div class="day-progress">
+
+                                    <div class="day-progress-track">
+
+                                        <div
+                                            class="day-progress-fill"
+                                            style="width: {{ day.progress }}%;">
+                                        </div>
+
+                                    </div>
+
+                                    <strong style="color:#2563eb;">
+                                        {{ day.progress }}%
+                                    </strong>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="5">
+                                No progress records available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- MOTIVATION -->
+
+        <section class="content-card">
+
+            <h3>💡 Keep Going!</h3>
+
+            <div class="motivation-box">
+
+                <span>“</span>
+
+                <p>
+                    Great things are done by a series of small things
+                    brought together.
+                </p>
+
+                <small>Stay Consistent! 🚀</small>
+
+            </div>
+
+        </section>
+
+
+        <footer>
+            © 2026 My Daily Tracker.
+            Plan Your Day | Track Your Success.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

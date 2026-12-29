@@ -1,0 +1,457 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Schedule | My Daily Tracker</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'tracker/css/style.css' %}">
+
+    <style>
+        .schedule-card {
+            margin-top: 25px;
+        }
+
+        .schedule-card table tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        .schedule-card table tbody tr:hover {
+            background: #eff6ff;
+        }
+
+        .schedule-card .task-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #2563eb;
+            vertical-align: middle;
+        }
+
+        .schedule-card .status {
+            min-width: 85px;
+            text-align: center;
+        }
+
+        .schedule-card .section-heading {
+            margin-bottom: 22px;
+        }
+
+        .schedule-card .table-wrapper {
+            border-radius: 10px;
+        }
+
+        .add-task-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 22px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+        }
+
+        .add-task-btn:hover {
+            background: #1744b5;
+            transform: translateY(-2px);
+        }
+
+        .schedule-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 600px) {
+            .schedule-card {
+                padding: 15px;
+            }
+
+            .add-task-btn {
+                width: 100%;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span class="logo-icon">📅</span>
+            <h2>My Tracker</h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav>
+
+            <a href="{% url 'dashboard' %}" class="menu-item">
+                🏠 <span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'my_schedule' %}" class="menu-item active">
+                📋 <span>My Schedule</span>
+            </a>
+
+            <a href="{% url 'calendar' %}" class="menu-item">
+                🗓️ <span>Calendar</span>
+            </a>
+
+            <a href="{% url 'progress_tracker' %}" class="menu-item">
+                📊 <span>Progress Tracker</span>
+            </a>
+
+            <a href="{% url 'daily_history' %}" class="menu-item">
+                📚 <span>Daily History</span>
+            </a>
+
+            <a href="{% url 'pending_tasks' %}" class="menu-item">
+                ⏳ <span>Pending Tasks</span>
+            </a>
+
+        </nav>
+
+        <p class="menu-heading settings-heading">PREFERENCES</p>
+
+        <nav>
+
+            <a href="{% url 'settings' %}" class="menu-item">
+                ⚙️ <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="profile">
+
+                <div class="profile-icon">M</div>
+
+                <div>
+                    <h4>My Profile</h4>
+                    <small>Daily Tracker User</small>
+                </div>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div>
+                <h2>My Schedule</h2>
+                <p>Manage your daily timetable and activities.</p>
+            </div>
+
+            <div class="date-box">
+                📅 {{ today|date:"d M Y" }}
+            </div>
+
+        </div>
+
+
+        <!-- WELCOME BANNER -->
+
+        <section class="welcome-banner">
+
+            <div>
+
+                <h1>My Daily Schedule 📋</h1>
+
+                <p>
+                    Follow your timetable and complete your daily activities.
+                </p>
+
+            </div>
+
+            <div class="banner-icon">⏰</div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Total Tasks</span>
+                    <div class="stat-icon blue">📋</div>
+                </div>
+
+                <h2>{{ total_tasks }}</h2>
+                <p>Today's scheduled tasks</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Completed Tasks</span>
+                    <div class="stat-icon green">✓</div>
+                </div>
+
+                <h2>{{ completed_tasks }}</h2>
+                <p>Tasks completed today</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Pending Tasks</span>
+                    <div class="stat-icon orange">⌛</div>
+                </div>
+
+                <h2>{{ pending_tasks }}</h2>
+                <p>Tasks remaining today</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Daily Progress</span>
+                    <div class="stat-icon purple">📈</div>
+                </div>
+
+                <h2>{{ progress }}%</h2>
+                <p>Your daily achievement</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROGRESS -->
+
+        <section class="content-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h3>Today's Schedule Progress</h3>
+                    <p>Complete all your scheduled activities.</p>
+                </div>
+
+                <span class="progress-number">
+                    {{ progress }}%
+                </span>
+
+            </div>
+
+            <div class="progress-track">
+
+                <div
+                    class="progress-fill"
+                    style="width: {{ progress }}%;"
+                ></div>
+
+            </div>
+
+            <div class="progress-labels">
+                <span>{{ completed_tasks }} Completed</span>
+                <span>{{ total_tasks }} Total Tasks</span>
+            </div>
+
+        </section>
+
+
+        <!-- TIMETABLE -->
+
+        <section class="content-card schedule-card">
+
+            <div class="section-heading schedule-heading">
+
+                <div>
+                    <h3>📋 Daily Timetable</h3>
+                    <p>Your daily routine and additional activities.</p>
+                </div>
+
+                <a href="{% url 'add_task' %}" class="add-task-btn">
+                    <span>＋</span> Add New Task
+                </a>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Task Name</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Complete</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for task in tasks %}
+
+                        <tr>
+
+                            <td>
+                                {{ forloop.counter|stringformat:"02d" }}
+                            </td>
+
+                            <td>
+
+                                {% if task.task_name == "Wake Up" %}
+                                    🌅
+                                {% elif task.task_name == "Fresh Up" %}
+                                    🚿
+                                {% elif task.task_name == "Exercise" %}
+                                    💪
+                                {% elif task.task_name == "Study Time" %}
+                                    📖
+                                {% else %}
+                                    📌
+                                {% endif %}
+
+                                {{ task.task_name }}
+
+                            </td>
+
+                            <td>
+                                {{ task.start_time|time:"h:i A" }}
+                            </td>
+
+                            <td>
+                                {{ task.end_time|time:"h:i A" }}
+                            </td>
+
+                            <td>
+
+                                <form method="POST">
+
+                                    {% csrf_token %}
+
+                                    <input
+                                        type="hidden"
+                                        name="task_id"
+                                        value="{{ task.id }}"
+                                    >
+
+                                    <input
+                                        type="checkbox"
+                                        class="task-checkbox"
+                                        name="is_completed"
+                                        value="true"
+                                        {% if task.is_completed %}checked{% endif %}
+                                        onchange="this.form.submit()"
+                                    >
+
+                                </form>
+
+                            </td>
+
+                            <td>
+
+                                {% if task.is_completed %}
+
+                                    <span class="status completed">
+                                        Completed
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status pending">
+                                        Pending
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6">
+                                No tasks available today.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- DAILY REMINDER -->
+
+        <section class="content-card">
+
+            <h3>💡 Daily Reminder</h3>
+
+            <div class="motivation-box">
+
+                <span>“</span>
+
+                <p>
+                    Small daily improvements lead to remarkable results.
+                    Stay consistent and complete your daily routine!
+                </p>
+
+                <small>Stay Focused! 🚀</small>
+
+            </div>
+
+        </section>
+
+
+        <footer>
+            © 2026 My Daily Tracker. Plan Your Day | Track Your Success.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

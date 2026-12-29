@@ -1,0 +1,425 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pending Tasks | My Daily Tracker</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'tracker/css/style.css' %}">
+
+    <style>
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+        }
+
+        .welcome-banner h1 {
+            color: white;
+        }
+
+        .welcome-banner p {
+            color: #eaf1ff;
+        }
+
+        .pending-card {
+            margin-top: 25px;
+        }
+
+        .pending-card table tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        .pending-card table tbody tr:hover {
+            background: #eff6ff;
+        }
+
+        .pending-card .status {
+            min-width: 85px;
+            text-align: center;
+        }
+
+        .task-name {
+            font-weight: 600;
+            color: #243b65;
+        }
+
+        .pending-date {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .empty-icon {
+            font-size: 65px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h2 {
+            color: #16a34a;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #8491a5;
+            font-size: 14px;
+        }
+
+        .motivation-card {
+            margin-top: 25px;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .motivation-card p {
+            color: #64748b;
+            margin: 15px 0;
+            line-height: 1.8;
+        }
+
+        .motivation-card h3 {
+            color: #2563eb;
+        }
+
+        @media(max-width: 600px) {
+            .pending-card {
+                padding: 15px;
+            }
+
+            .empty-state {
+                padding: 35px 15px;
+            }
+
+            .empty-icon {
+                font-size: 50px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span class="logo-icon">📅</span>
+            <h2>My Tracker</h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav>
+
+            <a href="{% url 'dashboard' %}" class="menu-item">
+                🏠 <span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'my_schedule' %}" class="menu-item">
+                📋 <span>My Schedule</span>
+            </a>
+
+            <a href="{% url 'calendar' %}" class="menu-item">
+                🗓️ <span>Calendar</span>
+            </a>
+
+            <a href="{% url 'progress_tracker' %}" class="menu-item">
+                📊 <span>Progress Tracker</span>
+            </a>
+
+            <a href="{% url 'daily_history' %}" class="menu-item">
+                📚 <span>Daily History</span>
+            </a>
+
+            <a href="{% url 'pending_tasks' %}" class="menu-item active">
+                ⏳ <span>Pending Tasks</span>
+            </a>
+
+        </nav>
+
+        <p class="menu-heading settings-heading">PREFERENCES</p>
+
+        <nav>
+
+            <a href="{% url 'settings' %}" class="menu-item">
+                ⚙️ <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="profile">
+
+                <div class="profile-icon">M</div>
+
+                <div>
+                    <h4>My Profile</h4>
+                    <small>Daily Tracker User</small>
+                </div>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div>
+                <h2>Pending Tasks</h2>
+                <p>Review your incomplete daily activities.</p>
+            </div>
+
+            <div class="date-box">
+                📅 {{ today|date:"d M Y" }}
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME BANNER -->
+
+        <section class="welcome-banner">
+
+            <div>
+
+                <h1>⏳ Your Pending Tasks</h1>
+
+                <p>
+                    Stay focused and complete your remaining activities.
+                    Every small step brings you closer to success!
+                </p>
+
+            </div>
+
+            <div class="banner-icon">🎯</div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Total Pending Tasks</span>
+                    <div class="stat-icon blue">📋</div>
+                </div>
+
+                <h2>{{ total_pending }}</h2>
+
+                <p>All incomplete tasks</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Today's Pending</span>
+                    <div class="stat-icon orange">⏳</div>
+                </div>
+
+                <h2>{{ today_pending }}</h2>
+
+                <p>Tasks remaining today</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Previous Pending</span>
+                    <div class="stat-icon purple">📅</div>
+                </div>
+
+                <h2>{{ previous_pending }}</h2>
+
+                <p>Tasks from previous days</p>
+
+            </div>
+
+
+        </section>
+
+
+        <!-- PENDING TASKS TABLE -->
+
+        <section class="content-card pending-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h3>📋 Pending Activities</h3>
+
+                    <p>
+                        Complete these tasks to improve your progress.
+                    </p>
+                </div>
+
+            </div>
+
+
+            {% if tasks %}
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>S.No</th>
+                            <th>Date</th>
+                            <th>Task Name</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Status</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for task in tasks %}
+
+                        <tr>
+
+                            <td>
+                                {{ forloop.counter|stringformat:"02d" }}
+                            </td>
+
+                            <td>
+                                <span class="pending-date">
+                                    📅 {{ task.task_date|date:"d M Y" }}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <span class="task-name">
+
+                                    {% if task.task_name == "Wake Up" %}
+                                        🌅
+                                    {% elif task.task_name == "Fresh Up" %}
+                                        🚿
+                                    {% elif task.task_name == "Exercise" %}
+                                        💪
+                                    {% elif task.task_name == "Study Time" %}
+                                        📖
+                                    {% endif %}
+
+                                    {{ task.task_name }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+                                {{ task.start_time|time:"h:i A" }}
+                            </td>
+
+                            <td>
+                                {{ task.end_time|time:"h:i A" }}
+                            </td>
+
+                            <td>
+
+                                <span class="status pending">
+                                    Pending
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            {% else %}
+
+            <!-- NO PENDING TASKS -->
+
+            <div class="empty-state">
+
+                <div class="empty-icon">🎉</div>
+
+                <h2>No Pending Tasks!</h2>
+
+                <p>
+                    Excellent! You have completed all your scheduled tasks.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- MOTIVATION -->
+
+        <section class="content-card motivation-card">
+
+            <h3>💡 Keep Going!</h3>
+
+            <p>
+                Don't postpone your goals. Complete one task at a time
+                and make every day productive.
+            </p>
+
+            <h3>Stay Consistent! 🚀</h3>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer>
+
+            © 2026 My Daily Tracker.
+            Plan Your Day | Track Your Success.
+
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

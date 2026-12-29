@@ -1,0 +1,233 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Calendar | My Daily Tracker</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tracker/css/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span class="logo-icon">📅</span>
+            <h2>My Tracker</h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav>
+            <a href="{% url 'dashboard' %}" class="menu-item">
+                🏠 <span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'my_schedule' %}" class="menu-item">
+                📋 <span>My Schedule</span>
+            </a>
+
+            <a href="{% url 'calendar' %}" class="menu-item active">
+                🗓️ <span>Calendar</span>
+            </a>
+
+            <a href="{% url 'progress_tracker' %}" class="menu-item">
+                📊 <span>Progress Tracker</span>
+            </a>
+
+            <a href="{% url 'daily_history' %}" class="menu-item">
+                📚 <span>Daily History</span>
+            </a>
+
+            <a href="{% url 'pending_tasks' %}" class="menu-item">
+                ⏳ <span>Pending Tasks</span>
+            </a>
+        </nav>
+
+        <p class="menu-heading settings-heading">PREFERENCES</p>
+
+        <nav>
+            <a href="{% url 'settings' %}" class="menu-item">
+                ⚙️ <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="profile-icon">M</div>
+                <div>
+                    <h4>My Profile</h4>
+                    <small>Daily Tracker User</small>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div>
+                <h2>Calendar</h2>
+                <p>View your daily activity history.</p>
+            </div>
+
+            <div class="date-box">
+                📅 {{ today|date:"d M Y" }}
+            </div>
+
+        </div>
+
+
+        <!-- PAGE TITLE -->
+
+        <section class="welcome-section">
+
+            <h1>My Monthly Calendar 📅</h1>
+
+            <p>
+                Track your daily activities and completion history.
+            </p>
+
+        </section>
+
+
+        <!-- CALENDAR CARD -->
+
+        <section class="calendar-card">
+
+            <div class="calendar-header">
+
+                <a href="?month={{ previous_month }}&year={{ previous_year }}"
+                   class="calendar-nav">
+                    ❮ Previous
+                </a>
+
+                <h2>{{ month_name }} {{ year }}</h2>
+
+                <a href="?month={{ next_month }}&year={{ next_year }}"
+                   class="calendar-nav">
+                    Next ❯
+                </a>
+
+            </div>
+
+
+            <div class="calendar-grid">
+
+                <div class="calendar-weekday">Sun</div>
+                <div class="calendar-weekday">Mon</div>
+                <div class="calendar-weekday">Tue</div>
+                <div class="calendar-weekday">Wed</div>
+                <div class="calendar-weekday">Thu</div>
+                <div class="calendar-weekday">Fri</div>
+                <div class="calendar-weekday">Sat</div>
+
+
+                {% for week in calendar_days %}
+
+                    {% for day in week %}
+
+                        {% if day %}
+
+                            <div class="calendar-day {% if day.is_today %}today{% endif %}">
+
+                                <div class="day-number">
+                                    {{ day.day }}
+                                </div>
+
+                                {% if day.total > 0 %}
+
+                                    <div class="day-progress">
+
+                                        <span class="completed-text">
+                                            ✓ {{ day.completed }}
+                                        </span>
+
+                                        <span class="pending-text">
+                                            • {{ day.pending }}
+                                        </span>
+
+                                    </div>
+
+                                    <div class="progress-bar">
+
+                                        <div class="progress-fill"
+                                             style="width: {{ day.progress }}%;">
+                                        </div>
+
+                                    </div>
+
+                                    <small>{{ day.progress }}% Completed</small>
+
+                                {% else %}
+
+                                    <small class="no-tasks">
+                                        No Records
+                                    </small>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="calendar-day empty-day"></div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- LEGEND -->
+
+        <section class="calendar-legend">
+
+            <div>
+                <span class="legend-dot completed-dot"></span>
+                Completed Tasks
+            </div>
+
+            <div>
+                <span class="legend-dot pending-dot"></span>
+                Pending Tasks
+            </div>
+
+            <div>
+                <span class="legend-dot today-dot"></span>
+                Today
+            </div>
+
+        </section>
+
+
+        <footer>
+            © 2026 My Daily Tracker. Plan Your Day | Track Your Success.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,615 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Daily History | My Daily Tracker</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'tracker/css/style.css' %}">
+
+    <style>
+        .welcome-banner {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+        }
+
+        .welcome-banner h1 {
+            color: white;
+        }
+
+        .welcome-banner p {
+            color: #eaf1ff;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin: 25px 0;
+        }
+
+        .report-card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #e8edf5;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .report-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 22px rgba(37,99,235,0.10);
+        }
+
+        .report-card h3 {
+            color: #243b65;
+            margin-bottom: 7px;
+        }
+
+        .report-subtitle {
+            color: #8491a5;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .report-icon {
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #edf4ff;
+            border-radius: 14px;
+            font-size: 26px;
+            margin-bottom: 15px;
+        }
+
+        .report-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .report-stat {
+            background: #f5f8ff;
+            padding: 15px 8px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .report-stat h2 {
+            color: #2864d7;
+            font-size: 25px;
+            margin-bottom: 5px;
+        }
+
+        .report-stat p {
+            color: #718096;
+            font-size: 12px;
+        }
+
+        .report-progress {
+            margin-top: 22px;
+        }
+
+        .report-progress-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 9px;
+            color: #52627a;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .report-progress-track {
+            width: 100%;
+            height: 11px;
+            background: #e9eef7;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .report-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3978ed, #55b7f5);
+            border-radius: 20px;
+            transition: width 0.4s ease;
+        }
+
+        .monthly-fill {
+            background: linear-gradient(90deg, #18a875, #58d6a4);
+        }
+
+        .history-card {
+            margin-top: 25px;
+        }
+
+        .history-card table tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        .history-card table tbody tr:hover {
+            background: #eff6ff;
+        }
+
+        .history-card .status {
+            min-width: 85px;
+            text-align: center;
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 30px !important;
+            color: #8491a5;
+        }
+
+        .motivation-box {
+            margin-top: 15px;
+        }
+
+        @media(max-width: 700px) {
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .report-stats {
+                gap: 7px;
+            }
+
+            .report-stat {
+                padding: 12px 5px;
+            }
+
+            .report-stat h2 {
+                font-size: 21px;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .report-card {
+                padding: 18px;
+            }
+
+            .history-card {
+                padding: 15px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span class="logo-icon">📅</span>
+            <h2>My Tracker</h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav>
+
+            <a href="{% url 'dashboard' %}" class="menu-item">
+                🏠 <span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'my_schedule' %}" class="menu-item">
+                📋 <span>My Schedule</span>
+            </a>
+
+            <a href="{% url 'calendar' %}" class="menu-item">
+                🗓️ <span>Calendar</span>
+            </a>
+
+            <a href="{% url 'progress_tracker' %}" class="menu-item">
+                📊 <span>Progress Tracker</span>
+            </a>
+
+            <a href="{% url 'daily_history' %}" class="menu-item active">
+                📚 <span>Daily History</span>
+            </a>
+
+            <a href="{% url 'pending_tasks' %}" class="menu-item">
+                ⏳ <span>Pending Tasks</span>
+            </a>
+
+        </nav>
+
+        <p class="menu-heading settings-heading">PREFERENCES</p>
+
+        <nav>
+
+            <a href="{% url 'settings' %}" class="menu-item">
+                ⚙️ <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="profile">
+
+                <div class="profile-icon">M</div>
+
+                <div>
+                    <h4>My Profile</h4>
+                    <small>Daily Tracker User</small>
+                </div>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div>
+                <h2>Daily History</h2>
+                <p>Review your previous daily activities.</p>
+            </div>
+
+            <div class="date-box">
+                📅 {{ today|date:"d M Y" }}
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME BANNER -->
+
+        <section class="welcome-banner">
+
+            <div>
+                <h1>📚 Your Daily History</h1>
+
+                <p>
+                    Check your previous tasks and track your daily achievements.
+                </p>
+            </div>
+
+            <div class="banner-icon">📖</div>
+
+        </section>
+
+
+        <!-- HISTORY STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>History Days</span>
+                    <div class="stat-icon blue">📅</div>
+                </div>
+
+                <h2>{{ history_days }}</h2>
+                <p>Previous days recorded</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Total Tasks</span>
+                    <div class="stat-icon purple">📋</div>
+                </div>
+
+                <h2>{{ total_tasks }}</h2>
+                <p>Tasks in history</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Completed Tasks</span>
+                    <div class="stat-icon green">✓</div>
+                </div>
+
+                <h2>{{ completed_tasks }}</h2>
+                <p>Successfully completed</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Pending Tasks</span>
+                    <div class="stat-icon orange">⌛</div>
+                </div>
+
+                <h2>{{ pending_tasks }}</h2>
+                <p>Not completed</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- WEEKLY AND MONTHLY REPORTS -->
+
+        <section class="report-grid">
+
+            <!-- WEEKLY REPORT -->
+
+            <div class="report-card">
+
+                <div class="report-icon">📅</div>
+
+                <h3>Weekly Report</h3>
+
+                <p class="report-subtitle">
+                    Last 7 days:
+                    {{ weekly_start|date:"d M" }} -
+                    {{ today|date:"d M Y" }}
+                </p>
+
+                <div class="report-stats">
+
+                    <div class="report-stat">
+                        <h2>{{ weekly_total }}</h2>
+                        <p>Total Tasks</p>
+                    </div>
+
+                    <div class="report-stat">
+                        <h2>{{ weekly_completed }}</h2>
+                        <p>Completed</p>
+                    </div>
+
+                    <div class="report-stat">
+                        <h2>{{ weekly_pending }}</h2>
+                        <p>Pending</p>
+                    </div>
+
+                </div>
+
+                <div class="report-progress">
+
+                    <div class="report-progress-heading">
+                        <span>Weekly Completion</span>
+                        <span>{{ weekly_progress }}%</span>
+                    </div>
+
+                    <div class="report-progress-track">
+
+                        <div class="report-progress-fill"
+                             style="width: {{ weekly_progress }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- MONTHLY REPORT -->
+
+            <div class="report-card">
+
+                <div class="report-icon">📊</div>
+
+                <h3>Monthly Report</h3>
+
+                <p class="report-subtitle">
+                    Current Month: {{ today|date:"F Y" }}
+                </p>
+
+                <div class="report-stats">
+
+                    <div class="report-stat">
+                        <h2>{{ monthly_total }}</h2>
+                        <p>Total Tasks</p>
+                    </div>
+
+                    <div class="report-stat">
+                        <h2>{{ monthly_completed }}</h2>
+                        <p>Completed</p>
+                    </div>
+
+                    <div class="report-stat">
+                        <h2>{{ monthly_pending }}</h2>
+                        <p>Pending</p>
+                    </div>
+
+                </div>
+
+                <div class="report-progress">
+
+                    <div class="report-progress-heading">
+                        <span>Monthly Completion</span>
+                        <span>{{ monthly_progress }}%</span>
+                    </div>
+
+                    <div class="report-progress-track">
+
+                        <div class="report-progress-fill monthly-fill"
+                             style="width: {{ monthly_progress }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PREVIOUS TASKS HISTORY -->
+
+        <section class="content-card history-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h3>📚 Previous Tasks History</h3>
+
+                    <p>
+                        Your completed and pending tasks from previous days.
+                    </p>
+                </div>
+
+                <a href="{% url 'dashboard' %}" class="view-all">
+                    ← Dashboard
+                </a>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>S.No</th>
+                            <th>Date</th>
+                            <th>Task Name</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Status</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for task in history_tasks %}
+
+                        <tr>
+
+                            <td>
+                                {{ forloop.counter|stringformat:"02d" }}
+                            </td>
+
+                            <td>
+                                {{ task.task_date|date:"d M Y" }}
+                            </td>
+
+                            <td>
+
+                                {% if task.task_name == "Wake Up" %}
+                                    🌅
+                                {% elif task.task_name == "Fresh Up" %}
+                                    🚿
+                                {% elif task.task_name == "Exercise" %}
+                                    💪
+                                {% elif task.task_name == "Study Time" %}
+                                    📖
+                                {% endif %}
+
+                                {{ task.task_name }}
+
+                            </td>
+
+                            <td>
+                                {{ task.start_time|time:"h:i A" }}
+                            </td>
+
+                            <td>
+                                {{ task.end_time|time:"h:i A" }}
+                            </td>
+
+                            <td>
+
+                                {% if task.is_completed %}
+
+                                    <span class="status completed">
+                                        Completed
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status pending">
+                                        Pending
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="history-empty">
+                                📭 No previous history available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- MOTIVATION -->
+
+        <section class="content-card">
+
+            <h3>💡 Keep Improving!</h3>
+
+            <div class="motivation-box">
+
+                <span>“</span>
+
+                <p>
+                    Every day is a new opportunity to improve yourself.
+                    Learn from yesterday and do better today!
+                </p>
+
+                <small>Keep Growing! 🚀</small>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer>
+            © 2026 My Daily Tracker.
+            Plan Your Day | Track Your Success.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

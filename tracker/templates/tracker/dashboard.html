@@ -1,0 +1,914 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | My Daily Tracker</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tracker/css/style.css' %}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .step-tracker-card {
+            margin-top: 25px;
+        }
+
+        .step-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin: 22px 0;
+        }
+
+        .step-stat {
+            background: #f4f8ff;
+            padding: 18px;
+            border-radius: 12px;
+        }
+
+        .step-stat h2 {
+            font-size: 25px;
+            color: #2563eb;
+            margin: 8px 0;
+        }
+
+        .step-stat p {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .step-progress-bg {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .step-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #38bdf8);
+            border-radius: 20px;
+        }
+
+        .step-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .step-form input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dbe3ef;
+            border-radius: 8px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .step-form button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 22px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .step-form button:hover {
+            background: #1d4ed8;
+        }
+
+        .step-note {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 15px;
+        }
+
+        /* WEEKLY ACTIVITY */
+
+        .weekly-activity {
+            margin-top: 25px;
+        }
+
+        .weekly-summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin: 20px 0;
+        }
+
+        .weekly-summary-card {
+            background: #f4f8ff;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .weekly-summary-card h2 {
+            color: #2563eb;
+            font-size: 26px;
+            margin: 8px 0;
+        }
+
+        .weekly-summary-card p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .weekly-chart-box {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .weekly-chart-title {
+            margin-top: 25px;
+            color: #334155;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .weekly-note {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 15px;
+        }
+
+        /* CLICK SPARKLE */
+
+        .sidebar .menu-item {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .menu-sparkle {
+            position: absolute;
+            color: #ffffff;
+            font-size: 19px;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 10;
+            animation: sparkleBurst 0.55s ease-out forwards;
+        }
+
+        @keyframes sparkleBurst {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+                text-shadow: 0 0 0 white;
+            }
+
+            35% {
+                opacity: 1;
+                transform: scale(1.5) rotate(90deg);
+                text-shadow:
+                    0 0 8px white,
+                    0 0 15px #bfdbfe,
+                    0 0 22px #60a5fa;
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(0.3) rotate(180deg);
+                text-shadow: 0 0 0 white;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .step-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .step-form {
+                grid-template-columns: 1fr;
+            }
+
+            .weekly-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .weekly-chart-box {
+                height: 250px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span class="logo-icon">📅</span>
+            <h2>My Tracker</h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav>
+
+            <a href="{% url 'dashboard' %}" class="menu-item active">
+                🏠 <span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'my_schedule' %}" class="menu-item">
+                📋 <span>My Schedule</span>
+            </a>
+
+            <a href="{% url 'calendar' %}" class="menu-item">
+                🗓️ <span>Calendar</span>
+            </a>
+
+            <a href="{% url 'progress_tracker' %}" class="menu-item">
+                📊 <span>Progress Tracker</span>
+            </a>
+
+            <a href="{% url 'daily_history' %}" class="menu-item">
+                📚 <span>Daily History</span>
+            </a>
+
+            <a href="{% url 'pending_tasks' %}" class="menu-item">
+                ⏳ <span>Pending Tasks</span>
+            </a>
+
+        </nav>
+
+        <p class="menu-heading settings-heading">PREFERENCES</p>
+
+        <nav>
+            <a href="{% url 'settings' %}" class="menu-item">
+                ⚙️ <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="profile">
+                <div class="profile-icon">M</div>
+
+                <div>
+                    <h4>My Profile</h4>
+                    <small>Daily Tracker User</small>
+                </div>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div>
+                <h2>Dashboard</h2>
+                <p>Welcome to your daily productivity dashboard.</p>
+            </div>
+
+            <div class="date-box">
+                📅 {{ today|date:"d M Y" }}
+            </div>
+
+        </div>
+
+
+        <!-- WELCOME BANNER -->
+
+        <section class="welcome-banner">
+
+            <div>
+                <h1>Welcome to My Daily Tracker 👋</h1>
+
+                <p>
+                    Plan your day, complete your tasks and track your success.
+                </p>
+            </div>
+
+            <div class="banner-icon">🚀</div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Total Tasks</span>
+                    <div class="stat-icon blue">📋</div>
+                </div>
+
+                <h2>{{ total_tasks }}</h2>
+                <p>Today's scheduled tasks</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Completed Tasks</span>
+                    <div class="stat-icon green">✓</div>
+                </div>
+
+                <h2>{{ completed_tasks }}</h2>
+                <p>Tasks completed today</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Pending Tasks</span>
+                    <div class="stat-icon orange">⌛</div>
+                </div>
+
+                <h2>{{ pending_tasks }}</h2>
+                <p>Tasks remaining today</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Schedule Date</span>
+                    <div class="stat-icon purple">📅</div>
+                </div>
+
+                <h2 style="font-size: 18px;">
+                    {{ today|date:"d M" }}
+                </h2>
+
+                <p>Today's timetable</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- DAILY STEP COUNT -->
+
+        <section class="content-card step-tracker-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h3>🚶 Daily Step Count</h3>
+
+                    <p>
+                        Track your daily walking activity and reach your goal.
+                    </p>
+                </div>
+
+                <span class="status completed">
+                    Daily Tracker
+                </span>
+
+            </div>
+
+
+            <div class="step-stats">
+
+                <div class="step-stat">
+                    <span>👟 Steps Walked</span>
+                    <h2>{{ total_steps }}</h2>
+                    <p>Today's total steps</p>
+                </div>
+
+                <div class="step-stat">
+                    <span>🎯 Daily Goal</span>
+                    <h2>{{ step_goal }}</h2>
+                    <p>Target steps</p>
+                </div>
+
+                <div class="step-stat">
+                    <span>📊 Progress</span>
+                    <h2>{{ step_progress }}%</h2>
+                    <p>Goal completion</p>
+                </div>
+
+            </div>
+
+
+            <div>
+
+                <div style="display:flex; justify-content:space-between; gap:10px;">
+                    <strong>Today's Step Progress</strong>
+                    <strong>{{ step_progress }}%</strong>
+                </div>
+
+                <div class="step-progress-bg">
+                    <div
+                        class="step-progress-fill"
+                        style="width: {{ step_progress }}%;"
+                    ></div>
+                </div>
+
+                <p style="font-size:13px; color:#64748b;">
+                    {{ total_steps }} out of {{ step_goal }} steps completed.
+                </p>
+
+            </div>
+
+
+            <!-- MANUAL STEP ENTRY -->
+
+            <form method="POST" class="step-form">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="action" value="save_steps">
+
+                <div>
+                    <label for="steps">Enter Today's Steps</label>
+
+                    <input
+                        type="number"
+                        id="steps"
+                        name="steps"
+                        min="0"
+                        max="1000000"
+                        value="{{ total_steps }}"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="daily_goal">Daily Step Goal</label>
+
+                    <input
+                        type="number"
+                        id="daily_goal"
+                        name="daily_goal"
+                        min="1"
+                        max="1000000"
+                        value="{{ step_goal }}"
+                        required
+                    >
+                </div>
+
+                <button type="submit">
+                    Save Steps
+                </button>
+
+            </form>
+
+
+            <p class="step-note">
+                📱 Manual entry works on mobile and laptop.
+                Enter your daily steps from your phone's step counter app.
+            </p>
+
+
+            <div class="step-stats">
+
+                <div class="step-stat">
+                    <span>📍 Walking Distance</span>
+                    <h2>{{ walking_distance }} km</h2>
+                    <p>Approximate distance</p>
+                </div>
+
+                <div class="step-stat">
+                    <span>🔥 Calories</span>
+                    <h2>{{ calories_estimate }}</h2>
+                    <p>Estimated calories</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- WEEKLY ACTIVITY -->
+
+        <section class="content-card weekly-activity">
+
+            <div class="section-heading">
+
+                <div>
+                    <h3>📊 Weekly Activity</h3>
+                    <p>Your walking and task performance over the last 7 days.</p>
+                </div>
+
+                <span class="status completed">
+                    Last 7 Days
+                </span>
+
+            </div>
+
+
+            <div class="weekly-summary">
+
+                <div class="weekly-summary-card">
+                    <span>🚶 Total Weekly Steps</span>
+                    <h2>{{ weekly_total_steps }}</h2>
+                    <p>Total steps walked in the last 7 days</p>
+                </div>
+
+                <div class="weekly-summary-card">
+                    <span>📍 Average Daily Steps</span>
+                    <h2>{{ weekly_average_steps }}</h2>
+                    <p>Average steps per day</p>
+                </div>
+
+                <div class="weekly-summary-card">
+                    <span>✅ Weekly Task Completion</span>
+                    <h2>{{ weekly_task_completion }}%</h2>
+                    <p>Completed tasks out of scheduled tasks</p>
+                </div>
+
+            </div>
+
+
+            <h4 class="weekly-chart-title">
+                🚶 Daily Walking Steps
+            </h4>
+
+            <div class="weekly-chart-box">
+                <canvas id="weeklyStepsChart"></canvas>
+            </div>
+
+
+            <h4 class="weekly-chart-title">
+                📋 Daily Task Completion
+            </h4>
+
+            <div class="weekly-chart-box">
+                <canvas id="weeklyTaskChart"></canvas>
+            </div>
+
+
+            <p class="weekly-note">
+                📅 Weekly reports are calculated using your saved daily step
+                records and task completion history.
+            </p>
+
+        </section>
+
+
+        <!-- DAILY SCHEDULE -->
+
+        <section class="content-card schedule-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h3>📋 Today's Daily Timetable</h3>
+
+                    <p>
+                        Your daily activities and scheduled timings.
+                    </p>
+                </div>
+
+                <a href="{% url 'my_schedule' %}" class="view-all">
+                    View Schedule →
+                </a>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Task Name</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for task in tasks %}
+
+                        <tr>
+
+                            <td>
+                                {{ forloop.counter|stringformat:"02d" }}
+                            </td>
+
+                            <td>
+
+                                {% if task.task_name == "Wake Up" %}
+                                    🌅
+                                {% elif task.task_name == "Fresh Up" %}
+                                    🚿
+                                {% elif task.task_name == "Exercise" %}
+                                    💪
+                                {% elif task.task_name == "Study Time" %}
+                                    📖
+                                {% endif %}
+
+                                {{ task.task_name }}
+
+                            </td>
+
+                            <td>
+                                {{ task.start_time|time:"h:i A" }}
+                            </td>
+
+                            <td>
+                                {{ task.end_time|time:"h:i A" }}
+                            </td>
+
+                            <td>
+
+                                {% if task.is_completed %}
+
+                                    <span class="status completed">
+                                        Completed
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status pending">
+                                        Pending
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="5">
+                                No tasks available today.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- BOTTOM CARDS -->
+
+        <section class="bottom-grid">
+
+            <div class="content-card">
+
+                <h3>🎯 Today's Target</h3>
+
+                <p class="bottom-description">
+                    Complete all your scheduled activities.
+                </p>
+
+                <div class="goal-box">
+
+                    <span>Daily Goal</span>
+
+                    <h2>
+                        {{ completed_tasks }} / {{ total_tasks }} Tasks
+                    </h2>
+
+                    <p>
+                        Keep going and complete your timetable!
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="content-card">
+
+                <h3>💡 Daily Motivation</h3>
+
+                <div class="motivation-box">
+
+                    <span>“</span>
+
+                    <p>
+                        Don't watch the clock; do what it does.
+                        Keep going!
+                    </p>
+
+                    <small>Stay Focused! 🚀</small>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <footer>
+            © 2026 My Daily Tracker. Plan Your Day | Track Your Success.
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- WEEKLY CHART DATA -->
+
+{{ weekly_labels|json_script:"weekly-labels-data" }}
+{{ weekly_steps|json_script:"weekly-steps-data" }}
+{{ weekly_task_progress|json_script:"weekly-task-data" }}
+
+
+<!-- CHART.JS -->
+
+<script>
+
+    const weeklyLabels = JSON.parse(
+        document.getElementById("weekly-labels-data").textContent
+    );
+
+    const weeklySteps = JSON.parse(
+        document.getElementById("weekly-steps-data").textContent
+    );
+
+    const weeklyTaskProgress = JSON.parse(
+        document.getElementById("weekly-task-data").textContent
+    );
+
+
+    // WEEKLY STEPS CHART
+
+    new Chart(
+        document.getElementById("weeklyStepsChart"),
+        {
+            type: "bar",
+
+            data: {
+                labels: weeklyLabels,
+
+                datasets: [{
+                    label: "Steps Walked",
+                    data: weeklySteps,
+                    backgroundColor: "#3b82f6",
+                    borderRadius: 7,
+                    maxBarThickness: 45
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Number of Steps"
+                        }
+                    }
+                }
+            }
+        }
+    );
+
+
+    // WEEKLY TASK COMPLETION CHART
+
+    new Chart(
+        document.getElementById("weeklyTaskChart"),
+        {
+            type: "line",
+
+            data: {
+                labels: weeklyLabels,
+
+                datasets: [{
+                    label: "Task Completion (%)",
+                    data: weeklyTaskProgress,
+                    borderColor: "#16a34a",
+                    backgroundColor: "rgba(22, 163, 74, 0.12)",
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 5,
+                    pointBackgroundColor: "#16a34a"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+
+                        ticks: {
+                            callback: function(value) {
+                                return value + "%";
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    );
+
+</script>
+
+
+<!-- SIDEBAR CLICK SPARKLE JAVASCRIPT -->
+
+<script>
+
+document.querySelectorAll(".sidebar .menu-item").forEach(function(link) {
+
+    link.addEventListener("click", function(event) {
+
+        if (
+            event.button !== 0 ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.metaKey ||
+            event.altKey
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const clickedLink = this;
+        const destination = clickedLink.href;
+
+        const symbols = ["✦", "✧", "✨", "✦", "✧", "✨"];
+
+        symbols.forEach(function(symbol) {
+
+            const sparkle = document.createElement("span");
+
+            sparkle.className = "menu-sparkle";
+            sparkle.textContent = symbol;
+
+            sparkle.style.left = (10 + Math.random() * 80) + "%";
+            sparkle.style.top = (10 + Math.random() * 70) + "%";
+
+            clickedLink.appendChild(sparkle);
+
+            setTimeout(function() {
+                sparkle.remove();
+            }, 550);
+
+        });
+
+        setTimeout(function() {
+            window.location.href = destination;
+        }, 550);
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>
